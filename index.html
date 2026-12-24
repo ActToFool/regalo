@@ -56,10 +56,10 @@ h1{font-size:25px;line-height:1.15;letter-spacing:-.025em;font-weight:600;max-wi
 </main>
 <form id="tapa" autocomplete="off"><canvas id="c"></canvas><div class="pide">
   <p class="sonrie">Ana, sonríe</p>
-  <label for="k">Escribe la clave para abrir tu regalo</label>
+  <label for="k">Escribe la clave para abrir tu sorpresa</label>
   <div class="fila"><input id="k" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" required><button id="abre">Abrir</button></div>
   <p class="aviso" id="aviso" role="status"></p></div></form>
-<noscript><p style="position:fixed;bottom:20px;left:20px;color:#fff">Activa JavaScript para abrir tu regalo.</p></noscript>
+<noscript><p style="position:fixed;bottom:20px;left:20px;color:#fff">Activa JavaScript para abrir tu sorpresa.</p></noscript>
 <script>
 (()=>{
 const tapa=document.getElementById('tapa'),c=document.getElementById('c'),g=c.getContext('2d'),N=8,quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -95,7 +95,7 @@ const $=i=>document.getElementById(i),k=$('k'),iPhone=/iPhone/.test(navigator.us
 const caja=fetch('regalo.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});caja.catch(()=>{});
 const limpia=x=>x.normalize('NFD').replace(/[^a-zA-Z0-9]/g,'').toLowerCase();
 async function descifra(clave){const b=new Uint8Array(await caja),m=await crypto.subtle.importKey('raw',new TextEncoder().encode(limpia(clave)),'PBKDF2',false,['deriveKey']),
-  q=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b.slice(0,16),iterations:600000},m,{name:'AES-GCM',length:256},false,['decrypt']);
+  q=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b.slice(0,16),iterations:3000000},m,{name:'AES-GCM',length:256},false,['decrypt']);
   let d;try{d=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},q,b.slice(28)))}catch{return null}
   const n=new DataView(d.buffer).getUint32(0),j=JSON.parse(new TextDecoder().decode(d.slice(4,4+n))),i=4+n+j.img;return{...j,foto:d.slice(4+n,i),pase:d.slice(i)}}
 tapa.addEventListener('submit',async e=>{e.preventDefault();const bt=$('abre');bt.disabled=true;tapa.classList.remove('mal');$('aviso').textContent='Abriendo…';
