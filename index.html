@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ana, tienes un regalo</title>
+<meta name="description" content="Ábrelo y sonríe.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1d1a3d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ana, tienes un regalo">
+<meta property="og:description" content="Ábrelo y sonríe.">
+<meta property="og:url" content="https://acttofool.github.io/regalo/">
+<meta property="og:image" content="https://acttofool.github.io/regalo/vista.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icono.png"><link rel="apple-touch-icon" href="icono.png">
+<style>
+:root{--tinta:#29265a;--noche:#1d1a3d}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--tinta);background:#1d1a3d;overflow:hidden}
+body.abierto{background:#cfc6ec}
+main[inert],.fondo{visibility:hidden}.abriendose main,.abriendose .fondo,.abierto main,.abierto .fondo{visibility:visible}
+.fondo{position:fixed;inset:-60px;background:url(fondo.jpg) center/cover;filter:blur(34px) saturate(1.05) brightness(1.12)}
+.fondo::after{content:'';position:absolute;inset:78% 0 0;background:linear-gradient(#3b338a00,#3b338acc 45%)}
+main{position:relative;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,3.4dvh,30px);padding:max(20px,env(safe-area-inset-top)) 24px max(22px,env(safe-area-inset-bottom));text-align:center;perspective:1100px}
+.tarjeta{display:block;width:min(78vw,320px,calc(56dvh*.734));aspect-ratio:1105/1505;height:auto;border-radius:14px;box-shadow:0 30px 60px -18px #29265a99,0 4px 14px #29265a33;transform:rotateX(var(--x,0deg)) rotateY(var(--y,0deg));transition:transform .35s ease-out}
+.entra{opacity:0;transform:translateY(46px) scale(.9)}
+.abierto .entra{opacity:1;transform:none;transition:opacity .8s .45s,transform 1.1s .45s cubic-bezier(.16,1,.3,1)}
+.abierto .entra.b{transition-delay:.85s}
+h1{font-size:25px;line-height:1.15;letter-spacing:-.025em;font-weight:600;max-width:16em;text-wrap:balance}
+.boton{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 30px;border-radius:27px;background:#000;color:#fff;font-size:18px;font-weight:600;letter-spacing:-.01em;text-decoration:none}
+.boton:active{transform:scale(.97)}
+.nota{margin-top:14px;font-size:15px;line-height:1.35;color:#fff}
+#tapa{position:fixed;inset:0;color:#fff}
+#tapa canvas{position:absolute;inset:0;width:100%;height:100%}
+.pide{position:absolute;left:0;right:0;top:57%;padding:0 28px;text-align:center;transition:opacity .25s}
+.sonrie{font-size:clamp(44px,14vw,72px);font-weight:600;letter-spacing:-.045em;line-height:1;margin-bottom:18px}
+.pide label{display:block;font-size:16px;margin-bottom:14px}
+.fila{display:flex;gap:8px;max-width:350px;margin:0 auto}
+.fila input{flex:1;min-width:0;height:52px;border-radius:26px;border:1px solid #cfc4ff80;background:#14112ecc;color:#fff;font:inherit;font-size:17px;padding:0 20px;outline-offset:2px}
+.fila button{height:52px;padding:0 24px;border:0;border-radius:26px;background:#fff;color:#29265a;font:inherit;font-size:17px;font-weight:600}
+.fila button:disabled{opacity:.6}
+.aviso{min-height:22px;margin-top:12px;font-size:15px}
+.mal .fila{animation:no .4s}@keyframes no{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.abriendo .pide{opacity:0;pointer-events:none}
+.fila :focus-visible{outline:3px solid #fff}.boton:focus-visible{outline:3px solid #7a4fb0;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.entra,.tarjeta{transition:none!important}}
+</style></head>
+<body>
+<div class="fondo"></div>
+<main inert>
+  <div class="entra"><img class="tarjeta" id="t" width="1105" height="1505" alt=""></div>
+  <h1 class="entra b" id="h"></h1>
+  <div class="entra b"><a class="boton" id="w" href="#">Agregar a mi Wallet</a>
+  <p class="nota" id="nota"></p></div>
+</main>
+<form id="tapa" autocomplete="off"><canvas id="c"></canvas><div class="pide">
+  <p class="sonrie">Ana, sonríe</p>
+  <label for="k">Escribe la clave para abrir tu regalo</label>
+  <div class="fila"><input id="k" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" required><button id="abre">Abrir</button></div>
+  <p class="aviso" id="aviso" role="status"></p></div></form>
+<noscript><p style="position:fixed;bottom:20px;left:20px;color:#fff">Activa JavaScript para abrir tu regalo.</p></noscript>
+<script>
+(()=>{
+const tapa=document.getElementById('tapa'),c=document.getElementById('c'),g=c.getContext('2d'),N=8,quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W,H,cx,cy,R,t0=0,abre=0,vivo=true;
+const mide=()=>{const d=Math.min(devicePixelRatio||1,3);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);cx=W/2;cy=H*.33;R=Math.hypot(W/2,H-cy)*1.12};
+// Diafragma: cada hoja nace en un vértice del polígono y llega al borde
+function iris(a,luz){
+  g.clearRect(0,0,W,H);const r=R*(.055+a*1.0),rot=.55-a*1.1;
+  if(r>=R*.995)return;
+  const V=[],E=[];for(let i=0;i<N;i++){const q=rot+i*2*Math.PI/N;V.push([r*Math.cos(q),r*Math.sin(q)])}
+  for(let i=0;i<N;i++){const p=V[(i+N-1)%N],q=V[i];let x=q[0]-p[0],y=q[1]-p[1],l=Math.hypot(x,y);x/=l;y/=l;const b=q[0]*x+q[1]*y,k=q[0]**2+q[1]**2-R*R,s=-b+Math.sqrt(b*b-k);E.push([q[0]+x*s,q[1]+y*s])}
+  g.save();g.translate(cx,cy);
+  for(let i=0;i<N;i++){const j=(i+1)%N,a0=Math.atan2(E[i][1],E[i][0]),a1=Math.atan2(E[j][1],E[j][0]);
+    g.beginPath();g.moveTo(...V[i]);g.lineTo(...E[i]);g.arc(0,0,R,a0,a1);g.lineTo(...V[j]);g.closePath();
+    const f=(1+Math.cos(a0+2.3))/2,L=g.createRadialGradient(0,0,r*.6,0,0,R*.8);
+    L.addColorStop(0,`hsl(${262+f*14} 48% ${46+f*10}%)`);L.addColorStop(.35,`hsl(${252+f*14} 44% ${27+f*7}%)`);L.addColorStop(1,`hsl(${248+f*10} 42% ${13+f*5}%)`);
+    g.fillStyle=L;g.fill();g.lineWidth=1.6;g.lineJoin='round';g.strokeStyle='rgba(222,212,255,.42)';g.stroke()}
+  // luz que se escapa por el centro
+  const h=g.createRadialGradient(0,0,0,0,0,r*(4.5+luz*1.6));h.addColorStop(0,`rgba(255,240,252,${(.95-a*.6)*(.75+luz*.25)})`);h.addColorStop(.22,`rgba(246,170,226,${(.5-a*.3)*(.7+luz*.3)})`);h.addColorStop(1,'rgba(200,120,230,0)');
+  g.globalCompositeOperation='lighter';g.fillStyle=h;g.beginPath();g.arc(0,0,r*6.2,0,7);g.fill();g.restore();
+  // calma detrás del texto
+  const s=g.createLinearGradient(0,H*.5,0,H*.62),o=Math.max(0,1-a*4)*.9;s.addColorStop(0,'rgba(29,26,61,0)');s.addColorStop(1,`rgba(29,26,61,${o})`);g.fillStyle=s;g.fillRect(0,H*.5,W,H);
+}
+function paso(t){if(!vivo)return;t0=t0||t;
+  let a=0;if(abre){const x=Math.min(1,(t-abre)/1500),k=x<.16?-.035*Math.sin(x/.16*Math.PI):0,y=Math.max(0,(x-.16)/.84);a=k+(y<.5?4*y*y*y:1-Math.pow(-2*y+2,3)/2)*.97;
+    if(x>=1){vivo=false;tapa.remove();return}}
+  iris(a,abre?1:(1+Math.sin((t-t0)/900))/2);if(!quieto||abre)requestAnimationFrame(paso)}
+function abrir(){if(abre)return;tapa.classList.add('abriendo');k.blur();document.querySelector('main').inert=false;document.body.classList.add('abriendose');document.querySelector('meta[name=theme-color]').content='#cfc6ec';
+  if(quieto){vivo=false;tapa.remove();document.body.classList.add('abierto');return}
+  abre=performance.now();setTimeout(()=>document.body.classList.add('abierto'),450)}
+// El regalo viaja cifrado (AES-256-GCM); la clave nunca sale del teléfono
+const $=i=>document.getElementById(i),k=$('k'),iPhone=/iPhone/.test(navigator.userAgent);
+const caja=fetch('regalo.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});caja.catch(()=>{});
+const limpia=x=>x.normalize('NFD').replace(/[^a-zA-Z0-9]/g,'').toLowerCase();
+async function descifra(clave){const b=new Uint8Array(await caja),m=await crypto.subtle.importKey('raw',new TextEncoder().encode(limpia(clave)),'PBKDF2',false,['deriveKey']),
+  q=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b.slice(0,16),iterations:600000},m,{name:'AES-GCM',length:256},false,['decrypt']);
+  let d;try{d=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},q,b.slice(28)))}catch{return null}
+  const n=new DataView(d.buffer).getUint32(0),j=JSON.parse(new TextDecoder().decode(d.slice(4,4+n))),i=4+n+j.img;return{...j,foto:d.slice(4+n,i),pase:d.slice(i)}}
+tapa.addEventListener('submit',async e=>{e.preventDefault();const bt=$('abre');bt.disabled=true;tapa.classList.remove('mal');$('aviso').textContent='Abriendo…';
+  try{const x=await descifra(k.value);if(!x){tapa.classList.add('mal');$('aviso').textContent='Esa clave no es. Inténtalo otra vez.';return}
+    $('t').src=URL.createObjectURL(new Blob([x.foto],{type:'image/jpeg'}));$('t').alt=x.alt;await $('t').decode().catch(()=>{});
+    $('h').textContent=x.titulo;$('nota').textContent=iPhone?x.nota:'Abre este enlace en tu iPhone para guardarla en tu Wallet.';
+    $('w').href=URL.createObjectURL(new Blob([x.pase],{type:'application/vnd.apple.pkpass'}));$('aviso').textContent='';abrir()}
+  catch{$('aviso').textContent='No se pudo cargar. Revisa tu conexión y recarga la página.'}finally{bt.disabled=false}});
+mide();addEventListener('resize',()=>{if(vivo){mide();if(quieto)iris(0,.5)}});requestAnimationFrame(paso);
+const t=document.getElementById('t');
+if(!quieto)addEventListener('pointermove',e=>{t.style.setProperty('--y',(e.clientX/innerWidth-.5)*14+'deg');t.style.setProperty('--x',(.5-e.clientY/innerHeight)*10+'deg')});
+})();
+</script>
+</body></html>
