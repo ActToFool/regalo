@@ -92,7 +92,7 @@ function abrir(){if(abre)return;tapa.classList.add('abriendo');k.blur();document
   abre=performance.now();setTimeout(()=>document.body.classList.add('abierto'),450)}
 // El regalo viaja cifrado (AES-256-GCM); la clave nunca sale del teléfono
 const $=i=>document.getElementById(i),k=$('k'),iPhone=/iPhone/.test(navigator.userAgent);
-const caja=fetch('regalo.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});caja.catch(()=>{});
+const caja=fetch('regalo.bin?v=3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});caja.catch(()=>{});
 const limpia=x=>x.normalize('NFD').replace(/[^a-zA-Z0-9]/g,'').toLowerCase();
 async function descifra(clave){const b=new Uint8Array(await caja),m=await crypto.subtle.importKey('raw',new TextEncoder().encode(limpia(clave)),'PBKDF2',false,['deriveKey']),
   q=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b.slice(0,16),iterations:3000000},m,{name:'AES-GCM',length:256},false,['decrypt']);
